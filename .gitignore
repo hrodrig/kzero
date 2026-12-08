@@ -45,6 +45,8 @@ contrib/man/man1/kzero.1.gz
 !pkg/**
 !docs/
 !docs/**
+!scripts/
+!scripts/**
 
 # Build output dir: keep directory in git with a placeholder only (see Makefile → bin/)
 !bin/
