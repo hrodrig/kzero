@@ -104,6 +104,16 @@ Host tooling depends on **`run.execution`** and your pipeline step types (see [S
 
 ## Install or update
 
+**Verified install script** (checksums fail-closed; cosign verifies `checksums.txt.sigstore.json` when the release publishes the sigstore bundle):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hrodrig/kzero/main/scripts/install.sh | sh
+# pin: VERSION=v1.1.6 sh install.sh
+# custom bin dir: BINDIR=~/bin sh scripts/install.sh
+```
+
+Requires `curl` or `wget`, plus `sha256sum`/`shasum`. Cosign is optional but recommended for authenticity.
+
 Pre-built **`.deb`**, **`.rpm`**, **`.tar.gz`** (and **`.zip`** on Windows), plus **multi-arch** container images on **`ghcr.io/hrodrig/kzero`**, are on **[GitHub Releases](https://github.com/hrodrig/kzero/releases)** and **[latest release](https://github.com/hrodrig/kzero/releases/latest)**. The **release** badge at the top of this README shows the current tag at a glance.
 
 **Why not a single `latest` URL for every file?** GitHub’s `…/releases/latest/download/<file>` only works if the **asset filename is identical** on every release. GoReleaser here uses the **git tag (with `v`)** in Linux package and archive basenames (for example **`kzero_v1.0.0_linux_amd64.deb`**), while the download path is still `…/download/v1.0.0/…`. **Pick names from the release page**, use the **snippet below**, or use the **badge**.
