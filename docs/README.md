@@ -31,31 +31,26 @@ Diagrams render on GitHub and in most Markdown viewers that support **Mermaid**.
 
 ## Terminal demo (VHS)
 
-Short recording of `kzero --help`, `kzero version`, and `kzero analyze` using the minimal [demo-kzero.yaml](demo-kzero.yaml).
+[`demo.tape`](demo.tape) drives [Charm VHS](https://github.com/charmbracelet/vhs) to record a short CLI walkthrough into `docs/demo.gif` (help, version, `diff --help`, `analyze` with [demo-kzero.yaml](demo-kzero.yaml)).
 
 ### Prerequisites
 
 - [VHS](https://github.com/charmbracelet/vhs): e.g. `brew install vhs`
-- `kzero` on `PATH`: from repo root run `make build` and `export PATH="$(pwd)/bin:$PATH"`, or `make install` (installs to `$GOBIN`)
+- Go toolchain + `make`
 
 ### Render the demo
 
-From the **repository root**, run **both** parts below. **Do not** run `vhs docs/demo.tape` alone from an interactive **zsh** session with Oh My Zsh: VHS inherits that shell and the recording can break (same guidance as [pgwd](https://github.com/hrodrig/pgwd) `docs/README.md`).
+From the **repository root** (same family pattern as gghstats/pgwd). **Do not** run `vhs docs/demo.tape` alone from interactive **zsh**/Oh My Zsh.
 
 ```bash
-make build
-export PATH="$(pwd)/bin:$PATH"
-bash -c "vhs docs/demo.tape"
+make install
+PATH="$(go env GOPATH)/bin:$PATH" bash -c "vhs docs/demo.tape"
 ```
 
-Or after `make install`:
+Prepend `$(go env GOPATH)/bin` so a stale Homebrew binary does not shadow the VERSION build. Demo config is repo-relative (`docs/demo-kzero.yaml`). Do not record absolute machine paths (`$HOME`, `GOPATH`, `pwd`).
 
-```bash
-bash -c "vhs docs/demo.tape"
-```
-
-Output: **`docs/demo.gif`** (path set by `Output` in `demo.tape`).
+Output: **`docs/demo.gif`**.
 
 ### When to re-record
 
-Re-run the same commands after **`VERSION`** or visible CLI output changes, so the GIF stays accurate for README or release notes.
+Re-run after every **`VERSION`** bump (and when visible CLI output changes) so the GIF matches the release.
