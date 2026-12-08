@@ -11,6 +11,11 @@ FREEBSD_ARCH ?= amd64
 OPENBSD_ARCH ?= amd64
 check-docker = @docker info >/dev/null 2>&1 || { echo "Error: Docker is not running. Start Docker and try again."; exit 1; }
 GRYPE_FAIL_ON ?= high
+GRYPE_IMAGE ?= anchore/grype:v0.122.1
+GOVULNCHECK_VERSION ?= v1.10.0
+GOCYCLO_VERSION ?= v0.6.0
+# Floor for golang.org/x/net (replace in go.mod); CI runs check-x-net-pin.
+X_NET_MIN_VERSION ?= v0.62.0
 # Minimum total statement coverage for `make cover-check` (see .cursor/rules/release-tests.mdc).
 COVERAGE_MIN ?= 80
 VERSION  ?= $(shell v=$$(cat VERSION 2>/dev/null | tr -d '\n\r'); [ -n "$$v" ] && echo "v$$v" || echo "v0.2.0")
@@ -153,20 +158,41 @@ lint:
 	@echo "Running go vet..."
 	@go vet ./...
 	@echo "Running gocyclo (complexity <= 14)..."
-	@go install github.com/fzipp/gocyclo/cmd/gocyclo@latest
+	@go install github.com/fzipp/gocyclo/cmd/gocyclo@$(GOCYCLO_VERSION)
 	@"$(shell go env GOPATH)/bin/gocyclo" -over 14 .
 
 lint-fix:
 	gofmt -s -w .
 
+# Verify the golang.org/x/net floor (see X_NET_MIN_VERSION).
+.PHONY: check-x-net-pin
+check-x-net-pin:
+	@echo "Checking golang.org/x/net floor (minimum $(X_NET_MIN_VERSION))..."
+	@if ! grep -qE '^replace golang\.org/x/net => golang\.org/x/net v[0-9]' go.mod; then \
+		echo "go.mod is missing the golang.org/x/net replace directive."; \
+		echo "add it with: go mod edit -replace golang.org/x/net=golang.org/x/net@$(X_NET_MIN_VERSION)"; \
+		exit 1; \
+	fi
+	@resolved=$$(go list -m -f '{{if .Replace}}{{.Replace.Version}}{{else}}{{.Version}}{{end}}' golang.org/x/net 2>/dev/null); \
+	if [ -z "$$resolved" ]; then \
+		echo "golang.org/x/net is not in the module graph: no dependency imports it, the floor is inert."; \
+		exit 0; \
+	fi; \
+	lowest=$$(printf '%s\n%s\n' "$(X_NET_MIN_VERSION)" "$$resolved" | sort -V | head -n1); \
+	if [ "$$lowest" != "$(X_NET_MIN_VERSION)" ]; then \
+		echo "golang.org/x/net resolves to $$resolved (< $(X_NET_MIN_VERSION))."; \
+		exit 1; \
+	fi; \
+	echo "golang.org/x/net floor OK ($$resolved >= $(X_NET_MIN_VERSION))"
+
 tools:
-	go install golang.org/x/vuln/cmd/govulncheck@latest
-	go install github.com/fzipp/gocyclo/cmd/gocyclo@latest
+	go install golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION)
+	go install github.com/fzipp/gocyclo/cmd/gocyclo@$(GOCYCLO_VERSION)
 
 security:
 	@echo "Running govulncheck..."
 	@tmp=$$(mktemp); \
-	go run golang.org/x/vuln/cmd/govulncheck@latest ./... >"$$tmp" 2>&1 || true; \
+	go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./... >"$$tmp" 2>&1 || true; \
 	output=$$(grep -v '^exit status [0-9]*$$' "$$tmp" || true); \
 	rm -f "$$tmp"; \
 	ignored_ids=$$(grep 'id:' .govulncheck-ignore.yaml 2>/dev/null | cut -d'"' -f2); \
@@ -206,7 +232,7 @@ docker-scan:
 		grype kzero:scan -c .grype.yaml --fail-on $(GRYPE_FAIL_ON); \
 	else \
 		echo "grype not on PATH; using anchore/grype container..."; \
-		docker run --rm --pull=always -v /var/run/docker.sock:/var/run/docker.sock -v "$(CURDIR)/.grype.yaml:/.grype.yaml:ro" anchore/grype:latest \
+		docker run --rm --pull=always -v /var/run/docker.sock:/var/run/docker.sock -v "$(CURDIR)/.grype.yaml:/.grype.yaml:ro" $(GRYPE_IMAGE) \
 			kzero:scan -c /.grype.yaml --fail-on $(GRYPE_FAIL_ON); \
 	fi
 
