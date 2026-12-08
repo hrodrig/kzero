@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - **Run log / probe cache permissions:** create directories with `0700` and files with `0600` instead of world-readable `0755`/`0644`.
+- **Run log redaction:** tee to disk through `redact.String` so Bearer tokens, `*_TOKEN=`/`*_SECRET=` env dumps, and credentialed URLs are scrubbed before append.
 - **Install checksum verify:** require an exact checksum line for the downloaded artifact; drop `sha256sum --ignore-missing` fail-open on Linux.
 
 [↑ Back to top](#top)

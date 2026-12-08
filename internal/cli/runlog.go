@@ -12,6 +12,7 @@ import (
 	"github.com/hrodrig/kzero/internal/cluster"
 	"github.com/hrodrig/kzero/internal/config"
 	"github.com/hrodrig/kzero/internal/log"
+	"github.com/hrodrig/kzero/internal/redact"
 	"github.com/spf13/cobra"
 )
 
@@ -64,6 +65,20 @@ func (l *lockedWriter) Write(p []byte) (int, error) {
 	return l.w.Write(p)
 }
 
+// redactingWriter scrubs secrets before persisting run-log bytes. Reports
+// len(p) on success so MultiWriter still treats the input as fully consumed.
+type redactingWriter struct {
+	w io.Writer
+}
+
+func (r redactingWriter) Write(p []byte) (int, error) {
+	scrubbed := []byte(redact.String(string(p)))
+	if _, err := r.w.Write(scrubbed); err != nil {
+		return 0, err
+	}
+	return len(p), nil
+}
+
 // beginRunLog optionally tees stdout/stderr to an append-only file. end must be deferred.
 func beginRunLog(cmd *cobra.Command, cfg *config.Config, command string) (end func(), err error) {
 	end = func() {}
@@ -83,7 +98,7 @@ func beginRunLog(cmd *cobra.Command, cfg *config.Config, command string) (end fu
 		return end, fmt.Errorf("run log_file: open %s: %w", path, err)
 	}
 
-	fileW := &lockedWriter{w: f}
+	fileW := &lockedWriter{w: redactingWriter{w: f}}
 	prevOut := cmd.OutOrStdout()
 	prevErr := cmd.ErrOrStderr()
 	cmd.SetOut(io.MultiWriter(prevOut, fileW))
