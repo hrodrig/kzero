@@ -9,7 +9,7 @@ This file is the **in-repo** source of truth for **planned** work and known gaps
 
 When a roadmap item ships, update **CHANGELOG** and tick or remove the item here (or move it to a “Completed” subsection with the release tag).
 
-**Last reviewed:** 2026-12-07 (**v1.1.6** — live retry `"database is locked"` (#25); **`x/net` v0.62.0** + supply-chain CI; **v1.1.5** Go **1.27.4** (#32); **v1.1.4** Go **1.27.3** + **`x/net` v0.60.0** (#27); follow-ups **#29b** / **#57** deferred / **#55** parked; brainstorm backlog TBD)
+**Last reviewed:** 2026-12-08 (**v1.1.7** — sigstore bundle + verified install.sh)
 
 ### Versioning note
 

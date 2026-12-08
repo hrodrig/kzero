@@ -11,11 +11,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+[↑ Back to top](#top)
+
+## [1.1.7] - 2026-12-08
+
 ### Security
 
 - **Sigstore bundle:** GoReleaser signs `checksums.txt` as `checksums.txt.sigstore.json` (`cosign sign-blob --bundle`) instead of legacy `.sig`/`.pem`.
 - **Verified install script:** add `scripts/install.sh` with fail-closed SHA-256 checksums and optional cosign bundle verify.
 - **GoReleaser:** bump to **v2.20.3**.
+
+### Changed
+
+- **README / man pages / BSD ports:** version badge and packaging pins synced to **1.1.7**.
+- **VHS demo** (`docs/demo.gif`): regenerated so `kzero version` shows **1.1.7**.
 
 [↑ Back to top](#top)
 
@@ -552,7 +561,8 @@ First **pilot-ready** operator release: safe cluster identification, env overrid
 
 [↑ Back to top](#top)
 
-[Unreleased]: https://github.com/hrodrig/kzero/compare/v1.1.6...HEAD
+[Unreleased]: https://github.com/hrodrig/kzero/compare/v1.1.7...HEAD
+[1.1.7]: https://github.com/hrodrig/kzero/compare/v1.1.6...v1.1.7
 [1.1.6]: https://github.com/hrodrig/kzero/compare/v1.1.5...v1.1.6
 [1.1.5]: https://github.com/hrodrig/kzero/compare/v1.1.4...v1.1.5
 [1.1.4]: https://github.com/hrodrig/kzero/compare/v1.1.3...v1.1.4
