@@ -143,6 +143,25 @@ run:
 	}
 }
 
+func TestRedactingWriter_scrubsSecrets(t *testing.T) {
+	var buf bytes.Buffer
+	w := redactingWriter{w: &buf}
+	n, err := w.Write([]byte("Authorization: Bearer super.secret.token\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n != len("Authorization: Bearer super.secret.token\n") {
+		t.Fatalf("Write returned %d, want input length", n)
+	}
+	got := buf.String()
+	if strings.Contains(got, "super.secret.token") {
+		t.Fatalf("secret leaked into run log: %q", got)
+	}
+	if !strings.Contains(got, "Bearer ***") {
+		t.Fatalf("expected Bearer redaction, got %q", got)
+	}
+}
+
 func TestDown_noLogFileByDefault(t *testing.T) {
 	stubClusterValidationSkipped(t)
 	t.Cleanup(func() {
