@@ -11,9 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+[↑ Back to top](#top)
+
+## [1.1.6] - 2026-12-07
+
 ### Fixed
 
 - **Live retry:** treat apiserver / dqlite `"database is locked"` (gRPC `Unknown`) as retriable so configured `retry.attempts` apply instead of aborting a mid-pipeline `reset` / `down` / `up` (#25).
+
+### Security
+
+- **`golang.org/x/net` floor:** raise replace pin **v0.60.0 → v0.62.0** with `check-x-net-pin` CI gate; pin GitHub Actions by SHA; pin `govulncheck` / `gocyclo` / Grype; enforce coverage gate in CI.
+
+### Changed
+
+- **README / man pages / BSD ports:** version badge and packaging pins synced to **1.1.6**.
+- **VHS demo** (`docs/demo.gif`): regenerated so `kzero version` shows **1.1.6**; tape homologated to the gghstats install/`PATH` pattern.
 
 [↑ Back to top](#top)
 
@@ -533,7 +546,8 @@ First **pilot-ready** operator release: safe cluster identification, env overrid
 
 [↑ Back to top](#top)
 
-[Unreleased]: https://github.com/hrodrig/kzero/compare/v1.1.5...HEAD
+[Unreleased]: https://github.com/hrodrig/kzero/compare/v1.1.6...HEAD
+[1.1.6]: https://github.com/hrodrig/kzero/compare/v1.1.5...v1.1.6
 [1.1.5]: https://github.com/hrodrig/kzero/compare/v1.1.4...v1.1.5
 [1.1.4]: https://github.com/hrodrig/kzero/compare/v1.1.3...v1.1.4
 [1.1.3]: https://github.com/hrodrig/kzero/compare/v1.1.2...v1.1.3
