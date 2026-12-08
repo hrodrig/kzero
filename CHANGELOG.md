@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Run log / probe cache permissions:** create directories with `0700` and files with `0600` instead of world-readable `0755`/`0644`.
+- **Install checksum verify:** require an exact checksum line for the downloaded artifact; drop `sha256sum --ignore-missing` fail-open on Linux.
+
 [↑ Back to top](#top)
 
 ## [1.1.7] - 2026-12-08
