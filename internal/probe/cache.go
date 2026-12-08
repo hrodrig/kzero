@@ -45,7 +45,7 @@ func cachePath(cfg *config.Config) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return "", fmt.Errorf("infra probe cache dir: %w", err)
 	}
 	return filepath.Join(dir, "probe-cache.json"), nil
@@ -106,5 +106,5 @@ func WriteOK(cfg *config.Config) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, data, 0o644)
+	return os.WriteFile(path, data, 0o600)
 }

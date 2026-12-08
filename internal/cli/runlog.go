@@ -37,7 +37,7 @@ func resolveRunLogPath(cfg *config.Config, command string) (string, error) {
 		return "", nil
 	}
 
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return "", fmt.Errorf("run log_dir: mkdir %s: %w", dir, err)
 	}
 
@@ -75,10 +75,10 @@ func beginRunLog(cmd *cobra.Command, cfg *config.Config, command string) (end fu
 		return end, nil
 	}
 
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return end, fmt.Errorf("run log_file: mkdir parent: %w", err)
 	}
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return end, fmt.Errorf("run log_file: open %s: %w", path, err)
 	}
