@@ -1,5 +1,5 @@
 PORTNAME=	kzero
-PORTVERSION=	1.1.6
+PORTVERSION=	1.1.7
 DISTVERSIONPREFIX=	v
 CATEGORIES=	sysutils
 # Local test before release: copy the tarball into DISTDIR (see `make -V DISTDIR`
